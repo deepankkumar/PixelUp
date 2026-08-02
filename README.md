@@ -197,26 +197,55 @@ your torch and NATTEN versions, the GPU, and the checkpoint and backbone you use
 
 ---
 
-## Acknowledgments
+## 👍 Acknowledgements
 
-This work builds directly on three feature-upsampling projects, and we thank their authors
-for releasing code and weights.
+Many thanks to these excellent open source projects:
 
-- **[NAF](https://github.com/valeoai/NAF)** — the neighborhood-attention formulation of
-  feature upsampling this model's decoder follows, and the linear-probing protocol used to
-  evaluate it. The target-VFM wrapper here is derived from NAF's model-loading code.
-  Apache-2.0.
-- **[JAFAR](https://github.com/PaulCouairon/JAFAR)** — attention-based upsampling with an
-  image-derived query, the design this work generalises to be VFM-agnostic. Parts of the
-  backbone wrapper come from JAFAR. Apache-2.0.
-- **[AnyUp](https://github.com/wimmerth/anyup)** — feature-agnostic upsampling, and the
-  closest point of comparison for the zero-shot claim here. CC BY 4.0.
+**Feature upsampling — the work this builds on**
 
-We also thank the authors of [DINOv3](https://github.com/facebookresearch/dinov3),
-[RADIO](https://github.com/NVlabs/RADIO) and [Franca](https://github.com/valeoai/Franca)
-for the frozen backbones this upsampler is evaluated against, and the
-[NATTEN](https://github.com/SHI-Labs/NATTEN) authors for the neighborhood-attention
-kernels the decoder depends on.
+- [NAF](https://github.com/valeoai/NAF) (Apache-2.0) — the neighborhood-attention
+  formulation this decoder follows, and the linear-probing protocol used to evaluate it.
+  The target-VFM wrapper here is derived from NAF's model-loading code.
+- [JAFAR](https://github.com/PaulCouairon/JAFAR) (Apache-2.0) — attention-based upsampling
+  with an image-derived query, the design this work generalises to be VFM-agnostic. Parts
+  of the backbone wrapper come from JAFAR.
+- [AnyUp](https://github.com/wimmerth/anyup) (CC BY 4.0) — feature-agnostic upsampling, and
+  the closest point of comparison for the zero-shot claim here.
+- [FeatUp](https://github.com/mhamilton723/FeatUp) (MIT) — the task-agnostic framing that
+  opened this line of work.
+- [CARAFE](https://arxiv.org/abs/1905.02188) — content-aware reassembly, reimplemented in
+  pure PyTorch here as one of the selectable stage-upsampling operators.
+
+**Core dependencies**
+
+- [NATTEN](https://github.com/SHI-Labs/NATTEN) (MIT) — the neighborhood-attention CUDA
+  kernels the decoder is built on. PixelUp head-averages the neighborhood softmax before
+  applying it to the values, which is only expressible with NATTEN's split `na2d_qk` /
+  `na2d_av` entry points, hence the `>=0.17,<0.20` pin.
+- [PyTorch](https://github.com/pytorch/pytorch) and
+  [torchvision](https://github.com/pytorch/vision) (BSD-3-Clause).
+- [timm](https://github.com/huggingface/pytorch-image-models) (Apache-2.0) — every backbone
+  and the ConvNeXt Semantic Encoder are built and loaded through it.
+- [einops](https://github.com/arogozhnikov/einops) (MIT) — the rearrangements throughout the
+  attention path.
+- [safetensors](https://github.com/huggingface/safetensors) (Apache-2.0) — Semantic Encoder
+  weight loading.
+- [OmegaConf](https://github.com/omry/omegaconf) (BSD-3-Clause) — the backbone configs.
+- [NumPy](https://github.com/numpy/numpy) (BSD-3-Clause),
+  [Pillow](https://github.com/python-pillow/Pillow) (MIT-CMU),
+  [Matplotlib](https://github.com/matplotlib/matplotlib) (PSF-based) and
+  [ipywidgets](https://github.com/jupyter-widgets/ipywidgets) (BSD-3-Clause) — the
+  visualisation notebook.
+
+**Frozen backbones**
+
+- [DINOv3](https://github.com/facebookresearch/dinov3) — the ConvNeXt-S / ConvNeXt-T
+  Semantic Encoders and the ViT-S/B/L/7B target VFMs.
+- [DINOv2](https://github.com/facebookresearch/dinov2) (Apache-2.0),
+  [RADIO](https://github.com/NVlabs/RADIO) and
+  [Franca](https://github.com/valeoai/Franca) — additional target VFMs.
+
+Model weights carry their own terms, indexed in [`NOTICE.md`](NOTICE.md).
 
 ## Citation
 
