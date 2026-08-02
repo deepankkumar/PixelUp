@@ -50,7 +50,7 @@ key to your GitHub account and use the SSH URL, or use a personal access token w
 scope over HTTPS.
 
 ```bash
-git clone git@github.com:<owner>/PixelUp.git      # SSH
+git clone git@github.com:deepankkumar/PixelUp.git      # SSH
 cd PixelUp
 
 python -m venv .venv && source .venv/bin/activate
@@ -60,7 +60,7 @@ pip install -e ".[notebook]"
 Installing straight from the remote works too, once your credentials are in place:
 
 ```bash
-pip install "pixelup @ git+ssh://git@github.com/<owner>/PixelUp.git"
+pip install "pixelup @ git+ssh://git@github.com/deepankkumar/PixelUp.git"
 ```
 
 **NATTEN must be `>=0.17,<0.20`.** PixelUp's decoder averages the neighborhood softmax over
@@ -81,7 +81,7 @@ you already authenticated with:
 
 ```bash
 gh auth login                                    # once
-gh release download --repo <owner>/PixelUp --dir weights --pattern '*.pth'
+gh release download --repo deepankkumar/PixelUp --dir weights --pattern '*.pth'
 ```
 
 Or download them from the Releases page in the browser and drop both files into
