@@ -1,0 +1,14 @@
+# Franca-B: ViT-B/14 with the IN21K weights, loaded from torch.hub
+# (valeoai/Franca). The RASA head is off, so patch tokens come from the plain
+# normalized token stream.
+
+_target_: pixelup.vfm.wrapper.PretrainedViTWrapper
+id: franca_b
+name: franca_vitb14
+feature_dim: 768
+patch_size: 14
+normalization:
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+memory_gb: 9.0
+exclusive_gpu: false

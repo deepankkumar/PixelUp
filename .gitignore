@@ -1,0 +1,19 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.env
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+outputs/
+
+# Checkpoints are distributed as GitHub Release assets, not in git history:
+# a 213 MiB file exceeds GitHub's 100 MiB blob limit and would need Git LFS.
+weights/*.pth
+assets/

@@ -1,0 +1,15 @@
+# RADIOv2.5-B, loaded from torch.hub (NVlabs/RADIO).
+
+_target_: pixelup.vfm.wrapper.PretrainedViTWrapper
+id: radiov2_5_b
+name: radio_v2.5-b
+feature_dim: 768
+patch_size: 16
+# RADIO applies its own input conditioner inside the forward pass, so it takes
+# raw [0, 1] pixels. Normalizing beforehand double-normalizes and quietly
+# degrades every metric.
+normalization:
+  mean: [0.0, 0.0, 0.0]
+  std: [1.0, 1.0, 1.0]
+memory_gb: 9.0
+exclusive_gpu: false

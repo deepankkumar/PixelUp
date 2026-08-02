@@ -1,0 +1,14 @@
+# C-RADIOv3-B, loaded from torch.hub (NVlabs/RADIO). The open-vocabulary task
+# loads this same model with a language adaptor attached.
+
+_target_: pixelup.vfm.wrapper.PretrainedViTWrapper
+id: c_radiov3_b
+name: c-radio_v3-b
+feature_dim: 768
+patch_size: 16
+# Raw [0, 1] pixels: the model normalizes internally.
+normalization:
+  mean: [0.0, 0.0, 0.0]
+  std: [1.0, 1.0, 1.0]
+memory_gb: 9.0
+exclusive_gpu: false
