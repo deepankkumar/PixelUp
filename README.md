@@ -13,11 +13,10 @@
 
 </div>
 
-One checkpoint upsamples the patch features of **any** frozen vision foundation model to
-pixel resolution — no per-VFM training, no fine-tuning. The query and key are built from
-the image alone; the VFM's features enter only as values, so nothing in the model is sized
-by its channel width. That is why the same 6.27M-parameter file serves a 384-channel ViT-S
-and a 4096-channel ViT-7B.
+PixelUp is a zero-shot, VFM-agnostic feature upsampler. PixelUp lifts the coarse patch
+tokens of any VFM to dense, pixel-level features via guidance from the multi-scale features
+of a frozen Semantic Encoder (DINOv3 ConvNeXt-S). PixelUp outperforms prior VFM-agnostic
+upsamplers and the VFM-specific JAFAR across diverse dense prediction tasks.
 
 ## Updates
 
