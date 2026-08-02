@@ -16,4 +16,5 @@ outputs/
 # Checkpoints are distributed as GitHub Release assets, not in git history:
 # a 213 MiB file exceeds GitHub's 100 MiB blob limit and would need Git LFS.
 weights/*.pth
-assets/
+# The notebook generates this when no images are available; figures are tracked.
+assets/test_card.png
