@@ -2,6 +2,18 @@
 
 **Zero-shot semantic feature upsampling.**
 
+[![arXiv](https://img.shields.io/badge/arXiv-XXXX.XXXXX-b31b1b.svg)](https://arxiv.org/abs/XXXX.XXXXX)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
+
+## Updates
+
+- [x] **2026-08-02** — Code and the two pretrained checkpoints released (ConvNeXt-S and ConvNeXt-T variants) with a visualisation notebook.
+- [ ] **arXiv preprint** — link to follow.
+- [ ] **Evaluation code** — linear-probe segmentation and depth, boundary-aware metrics.
+- [ ] **Training code** — the distillation trainer.
+
 Vision foundation models emit features on a coarse patch grid — a 448×448 image becomes a
 28×28 map. Dense tasks need those features back at pixel resolution. PixelUp does that
 lift, and it does it **once**: a single 6.27M-parameter upsampler serves the features of
@@ -184,6 +196,38 @@ so answers stay searchable for everyone with access. When reporting a problem, i
 your torch and NATTEN versions, the GPU, and the checkpoint and backbone you used.
 
 ---
+
+## Acknowledgments
+
+This work builds directly on three feature-upsampling projects, and we thank their authors
+for releasing code and weights.
+
+- **[NAF](https://github.com/valeoai/NAF)** — the neighborhood-attention formulation of
+  feature upsampling this model's decoder follows, and the linear-probing protocol used to
+  evaluate it. The target-VFM wrapper here is derived from NAF's model-loading code.
+  Apache-2.0.
+- **[JAFAR](https://github.com/PaulCouairon/JAFAR)** — attention-based upsampling with an
+  image-derived query, the design this work generalises to be VFM-agnostic. Parts of the
+  backbone wrapper come from JAFAR. Apache-2.0.
+- **[AnyUp](https://github.com/wimmerth/anyup)** — feature-agnostic upsampling, and the
+  closest point of comparison for the zero-shot claim here. CC BY 4.0.
+
+We also thank the authors of [DINOv3](https://github.com/facebookresearch/dinov3),
+[RADIO](https://github.com/NVlabs/RADIO) and [Franca](https://github.com/valeoai/Franca)
+for the frozen backbones this upsampler is evaluated against, and the
+[NATTEN](https://github.com/SHI-Labs/NATTEN) authors for the neighborhood-attention
+kernels the decoder depends on.
+
+## Citation
+
+```bibtex
+@article{pixelup,
+  title   = {PixelUp: Zero-Shot Semantic Feature Upsampling for Fine-Grained Vision Tasks},
+  author  = {PixelUp authors},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}
+```
 
 ## License
 
