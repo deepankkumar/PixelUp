@@ -1,0 +1,140 @@
+import re
+import types
+from typing import List, Tuple, Union
+
+import timm
+import timm.data
+import torch
+import torch.nn.functional as F
+from einops import rearrange
+from timm.models.vision_transformer import VisionTransformer
+from torch import nn
+from torchvision import transforms
+
+MODEL_LIST = [
+    "vit_base_patch16_224.dino",
+    "vit_base_patch14_dinov2.lvd142m",
+    "vit_base_patch14_reg4_dinov2",
+    "franca_vitb14",
+    "vit_base_patch16_dinov3.lvd1689m",
+    "vit_large_patch16_dinov3.lvd1689m",
+    "vit_7b_patch16_dinov3.lvd1689m",
+    "vit_base_patch16_siglip_512.v2_webli",
+    "vit_pe_core_small_patch16_384.fb",
+    "vit_pe_spatial_tiny_patch16_512.fb",
+    "radio_v2.5-b",
+    "capi_vitl14_lvd",
+    "vit_large_patch16_224.mae",
+]
+
+IMAGENET_DEFAULT_MEAN = (0.485, 0.456, 0.406)
+IMAGENET_DEFAULT_STD = (0.229, 0.224, 0.225)
+
+
+class PretrainedViTWrapper(nn.Module):
+    def __init__(
+        self,
+        name,
+        norm: bool = True,
+        dynamic_img_size: bool = True,
+        dynamic_img_pad: bool = False,
+        **kwargs,
+    ):
+        super().__init__()
+        self.name = name
+
+        try:
+            self.patch_size = int(re.search(r"patch(\d+)", name).group(1))
+        except AttributeError:
+            self.patch_size = 16
+        if "franca" in name or "capi" in name:
+            self.patch_size = 14
+        if "convnext" in name:
+            self.patch_size = 32
+
+        self.dynamic_img_size = dynamic_img_size
+        self.dynamic_img_pad = dynamic_img_pad
+        self.model, self.config = self.create_model(name, **kwargs)
+        self.config["ps"] = self.patch_size
+        self.embed_dim = self.model.embed_dim
+        self.norm = norm
+
+    def create_model(self, name: str, **kwargs) -> Tuple[VisionTransformer, transforms.Compose]:
+        if "radio" in self.name:
+            model = torch.hub.load(
+                "NVlabs/RADIO",
+                "radio_model",
+                version=name,
+                progress=True,
+                skip_validation=True,
+            )
+            data_config = {
+                "mean": torch.tensor([0.0, 0.0, 0.0]),
+                "std": torch.tensor([1.0, 1.0, 1.0]),
+                "input_size": (3, 512, 512),
+            }
+
+        elif "franca" in self.name:
+            model = torch.hub.load("valeoai/Franca", name, use_rasa_head=False)
+            data_config = {"mean": IMAGENET_DEFAULT_MEAN, "std": IMAGENET_DEFAULT_STD, "input_size": (3, 448, 448)}
+
+        elif "capi" in self.name:
+            model = torch.hub.load("facebookresearch/capi:main", name, force_reload=False)
+
+            data_config = {"mean": IMAGENET_DEFAULT_MEAN, "std": IMAGENET_DEFAULT_STD, "input_size": (3, 448, 448)}
+
+        else:
+            timm_kwargs = dict(
+                pretrained=True,
+                num_classes=0,
+                patch_size=self.patch_size,
+            )
+
+            if "sam" not in self.name and "convnext" not in self.name:
+                timm_kwargs["dynamic_img_size"] = self.dynamic_img_size
+                timm_kwargs["dynamic_img_pad"] = self.dynamic_img_pad
+
+            timm_kwargs.update(kwargs)
+            model = timm.create_model(name, **timm_kwargs)
+            data_config = timm.data.resolve_model_data_config(model=model)
+
+        model = model.eval()
+
+        return model, data_config
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        n: Union[int, List[int], Tuple[int]] = 1,
+        return_prefix_tokens: bool = False,
+    ) -> Union[List[torch.Tensor], Tuple[torch.Tensor, List[torch.Tensor]]]:
+        common_kwargs = dict(
+            norm=self.norm,
+            output_fmt="NCHW",
+            intermediates_only=True,
+        )
+
+        if "sam" not in self.name and return_prefix_tokens:
+            common_kwargs["return_prefix_tokens"] = return_prefix_tokens
+
+        elif "franca" in self.name:
+            B, C, H, W = x.shape
+            feats = self.model.forward_features(x, use_rasa_head=False)
+            out = feats["patch_token_rasa"]
+            if out is None:
+                out = feats["x_norm_patchtokens"]
+            out = rearrange(out, "b (h w) c -> b c h w", h=H // self.patch_size, w=W // self.patch_size)
+
+        elif "capi" in self.name:
+            *_, out = self.model(x)
+            out = out.permute(0, 3, 1, 2)
+
+        else:
+            out = self.model.forward_intermediates(x, n, **common_kwargs)
+
+        if not isinstance(out, list) and not isinstance(out, tuple):
+            out = [out]
+            return out[0]
+        else:
+            assert len(out) == 1, f"Out contains {len(out)} elements, expected 1."
+            return out[0]

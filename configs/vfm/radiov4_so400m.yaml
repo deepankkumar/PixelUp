@@ -1,0 +1,10 @@
+_target_: pixelup.vfm.wrapper.PretrainedViTWrapper
+id: radiov4_so400m
+name: c-radio_v4-so400m
+feature_dim: 1152
+patch_size: 16
+normalization:
+  mean: [0.0, 0.0, 0.0]
+  std: [1.0, 1.0, 1.0]
+memory_gb: 9.0
+exclusive_gpu: false
