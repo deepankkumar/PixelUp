@@ -28,6 +28,7 @@ upsamplers and the VFM-specific JAFAR across diverse dense prediction tasks.
 - [x] **2026-08-02** — Code and pretrained checkpoints released.
 - [x] **2026-08-03** — [arXiv preprint](https://arxiv.org/abs/2608.02792) and
   [project page](https://pixelup-project.vercel.app/) live.
+- [x] **AAAI 2027** — PixelUp is accepted at AAAI-27.
 - [ ] Evaluation code.
 - [ ] Training code.
 
